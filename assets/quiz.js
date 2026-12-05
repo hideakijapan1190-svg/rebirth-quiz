@@ -548,9 +548,37 @@
   }
 
   // ---- 画面の切り替え ----
+  // ---- 合言葉と休憩 ----
+  // 休憩する = この端末で覚えている合言葉を忘れて、合言葉の画面に戻る（成績と途中のクイズは残る）
+  const KEY_PASS = "rq-quiz:pass";
+  const locked = () => !!cfg.passcodeHash && store.get(KEY_PASS) !== cfg.passcodeHash;
+  function showGate(onBreak) {
+    const breakNav = document.querySelector('[data-nav="break"]');
+    if (breakNav) breakNav.hidden = true;
+    window.RQ.gate({
+      hash: cfg.passcodeHash,
+      storageKey: KEY_PASS,
+      title: onBreak ? "休憩中です" : cfg.title,
+      message: onBreak
+        ? "おつかれさまでした。成績と途中のクイズは、この端末に残っています。続けるときは、合言葉を入れてください。"
+        : "代理店のみなさま向けのページです。運営からご案内した合言葉を入れてください。",
+      onPass: () => {
+        if (location.hash.startsWith("#/break")) location.hash = "#/";
+        else route();
+      },
+    });
+  }
+
   function route() {
     const hash = location.hash || "#/";
     document.querySelectorAll("[data-nav]").forEach((a) => a.removeAttribute("aria-current"));
+    if (hash.startsWith("#/break")) {
+      store.remove(KEY_PASS);
+      return showGate(true);
+    }
+    if (locked()) return showGate(false);
+    const breakNav = document.querySelector('[data-nav="break"]');
+    if (breakNav) breakNav.hidden = !cfg.passcodeHash;
     if (hash.startsWith("#/quiz")) renderQuiz();
     else if (hash.startsWith("#/result")) renderResult();
     else if (hash.startsWith("#/history")) {
@@ -562,16 +590,8 @@
     }
   }
 
-  window.RQ.gate({
-    hash: cfg.passcodeHash,
-    storageKey: "rq-quiz:pass",
-    title: cfg.title,
-    message: "代理店のみなさま向けのページです。運営からご案内した合言葉を入れてください。",
-    onPass: () => {
-      window.addEventListener("hashchange", route);
-      route();
-    },
-  });
+  window.addEventListener("hashchange", route);
+  route();
 })();
 
 /* SLNK-WM1:BEGIN:FOOT ------------------------------------------------------
