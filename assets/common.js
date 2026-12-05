@@ -229,8 +229,9 @@
         <form id="gate-form" class="stack" novalidate>
           <label class="field">
             <span>合言葉</span>
-            <input id="gate-input" type="password" autocomplete="current-password" required>
+            <input id="gate-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" required>
           </label>
+          <p class="small muted" style="margin:0">大文字・小文字、全角・半角のどちらで入れても大丈夫です。</p>
           <p id="gate-error" class="error" role="alert" hidden></p>
           <button class="btn primary big" type="submit">はじめる</button>
         </form>
@@ -245,9 +246,13 @@
         err.hidden = false;
         return;
       }
-      // 全角・半角の違い（ＥＳＣ／ESC、２０２６／2026 など）は同じものとして扱う
+      // 全角・半角（ＥＳＣ／ESC）、大文字・小文字（esc／ESC）、途中の空白の違いは同じものとして扱う
       const typed = input.value.trim();
-      if (sha256Hex(typed) !== hash && sha256Hex(typed.normalize("NFKC")) !== hash) {
+      const plain = typed.normalize("NFKC").replace(/\s+/g, "");
+      // ひらがなのまま確定した場合（くえすと → クエスト）も受け付ける
+      const kana = plain.toUpperCase().replace(/[\u3041-\u3096]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+      const tries = [...new Set([typed, typed.normalize("NFKC"), plain, plain.toUpperCase(), kana])];
+      if (!tries.some((w) => sha256Hex(w) === hash)) {
         err.textContent = "合言葉が違います。運営からのご案内をもう一度ご確認ください。";
         err.hidden = false;
         input.select();
