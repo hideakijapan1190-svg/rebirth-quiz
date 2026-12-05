@@ -245,7 +245,9 @@
         err.hidden = false;
         return;
       }
-      if (sha256Hex(input.value.trim()) !== hash) {
+      // 全角・半角の違い（ＥＳＣ／ESC、２０２６／2026 など）は同じものとして扱う
+      const typed = input.value.trim();
+      if (sha256Hex(typed) !== hash && sha256Hex(typed.normalize("NFKC")) !== hash) {
         err.textContent = "合言葉が違います。運営からのご案内をもう一度ご確認ください。";
         err.hidden = false;
         input.select();

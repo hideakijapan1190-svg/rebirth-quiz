@@ -20,7 +20,7 @@ window.RQ_CONFIG = {
   // 名前の下に出る一言
   subtitle: "代理店のみなさま向けの商材クイズです。解いたらすぐに正解と解説が出ます。",
   // 代理店のみなさまに配る合言葉の指紋（空にすると合言葉なしで開けます）
-  passcodeHash: "ba144aee38b73d6cd7ecaf7dd26edb2d94e5fa3f3f26e5d30005a5bcf9d97048",
+  passcodeHash: "6eaa3f91a933749ff3d0f45dbd339cd931101456cfe72f500d42bfb68f0c12d9",
   // 問題の追加画面（editor.html）を開くための合言葉の指紋（代理店には配らない）
   editorPasscodeHash: "bf0f12472e54dc16b5f9a794eb906422e98ee3ef4c9b57fd2d3f99d9c99f917b",
   // 「すぐに始める」で出す問題数
