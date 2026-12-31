@@ -1,0 +1,15 @@
+# 公開してよいものだけを置く（開発の道具が作る記録や報告書を混ぜない）
+/*
+!/index.html
+!/config.js
+!/robots.txt
+!/.nojekyll
+!/.gitignore
+!/assets/
+!/data/
+/assets/*
+!/assets/*.js
+!/assets/*.css
+/assets/editor.js
+/data/*
+!/data/*.js
